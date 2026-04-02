@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Coronda — Capital Nacional de la Frutilla</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        *, *::before, *::after {
+            transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(36px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+        .reveal-delay-5 { transition-delay: 0.5s; }
+
+        .nav-scrolled {
+            backdrop-filter: blur(18px) saturate(1.4) !important;
+            -webkit-backdrop-filter: blur(18px) saturate(1.4) !important;
+            background-color: rgba(255,255,255,0.85) !important;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.07);
+        }
+        .dark .nav-scrolled {
+            background-color: rgba(10,18,32,0.85) !important;
+            box-shadow: 0 1px 6px rgba(0,0,0,0.35);
+        }
+
+        .back-to-top {
+            opacity: 0;
+            transform: translateY(16px);
+            pointer-events: none;
+        }
+        .back-to-top.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: all;
+        }
+
+        @keyframes bounce-slow {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(8px); }
+        }
+        .animate-bounce-slow { animation: bounce-slow 2.2s ease-in-out infinite; }
+
+        @keyframes fade-in-up {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero-anim { animation: fade-in-up 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .hero-anim-d1 { animation: fade-in-up 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards; opacity: 0; }
+        .hero-anim-d2 { animation: fade-in-up 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards; opacity: 0; }
+        .hero-anim-d3 { animation: fade-in-up 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.65s forwards; opacity: 0; }
+
+        .timeline-dot {
+            position: relative;
+            z-index: 2;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            border: 3px solid white;
+            box-shadow: 0 0 0 3px #38bdf8;
+            flex-shrink: 0;
+        }
+        .dark .timeline-dot {
+            border-color: #0f172a;
+            box-shadow: 0 0 0 3px #38bdf8;
+        }
+        .timeline-line {
+            position: absolute;
+            left: 7px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #38bdf8, #bae6fd, transparent);
+        }
+
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .mobile-menu.open { transform: translateX(0); }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #38bdf8;
+            border-radius: 1px;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after,
+        .nav-link.active-link::after { width: 100%; }
+
+        ::-webkit-scrollbar { width: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        .dark ::-webkit-scrollbar-track { background: #0c1424; }
+        ::-webkit-scrollbar-thumb { background: #7dd3fc; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #38bdf8; }
+
+        .img-card {
+            overflow: hidden;
+            border-radius: 1rem;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+        .dark .img-card { box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+        .img-card img {
+            transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .img-card:hover img { transform: scale(1.04); }
+
+        .banner-frutilla {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        }
+        .dark .banner-frutilla { box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+        .banner-frutilla::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(244,63,94,0.15) 0%, transparent 60%);
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-white dark:bg-slate-900 text-gray-800 dark:text-slate-200 font-sans antialiased overflow-x-hidden">
+
+    <!-- ========== NAV ========== -->
+    <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 bg-transparent">
+        <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+            <a href="#inicio" class="flex items-center gap-2 text-lg font-semibold text-gray-900 dark:text-white hover:opacity-80 transition-opacity">
+                <span class="text-xl">🍓</span>
+                <span>Coronda</span>
+            </a>
+            <div class="hidden lg:flex items-center gap-7">
+                <a href="#inicio" class="nav-link relative text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Inicio</a>
+                <a href="#historia" class="nav-link relative text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Historia</a>
+                <a href="#actualidad" class="nav-link relative text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Actualidad</a>
+                <a href="#frutilla" class="nav-link relative text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Frutilla</a>
+                <a href="#clima" class="nav-link relative text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Clima</a>
+                <a href="#turismo" class="nav-link relative text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Turismo</a>
+                <a href="#ubicacion" class="nav-link relative text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 transition-colors">Ubicación</a>
+                <button id="themeToggle" class="w-9 h-9 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center hover:bg-sky-100 dark:hover:bg-slate-700 transition-colors cursor-pointer" aria-label="Cambiar tema">
+                    <iconify-icon id="themeIcon" icon="lucide:moon" width="16" class="text-gray-600 dark:text-slate-300"></iconify-icon>
+                </button>
+            </div>
+            <div class="flex lg:hidden items-center gap-2">
+                <button id="themeToggleMobile" class="w-9 h-9 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer" aria-label="Cambiar tema">
+                    <iconify-icon icon="lucide:moon" width="16" class="text-gray-600 dark:text-slate-300" id="themeIconMobile"></iconify-icon>
+                </button>
+                <button id="menuBtn" class="w-9 h-9 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer" aria-label="Abrir menú">
+                    <iconify-icon icon="lucide:menu" width="18" class="text-gray-600 dark:text-slate-300"></iconify-icon>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========== MOBILE MENU ========== -->
+    <div id="menuOverlay" class="fixed inset-0 bg-black/40 z-[60] hidden opacity-0 transition-opacity duration-300"></div>
+    <div id="mobileMenu" class="mobile-menu fixed top-0 right-0 bottom-0 w-72 z-[70] bg-white dark:bg-slate-900 shadow-2xl flex flex-col p-6">
+        <div class="flex justify-between items-center mb-8">
+            <span class="text-lg font-semibold text-gray-900 dark:text-white">🍓 Coronda</span>
+            <button id="menuClose" class="w-9 h-9 rounded-full bg-gray-100 dark:bg-slate-800 flex items-center justify-center cursor-pointer" aria-label="Cerrar menú">
+                <iconify-icon icon="lucide:x" width="18" class="text-gray-600 dark:text-slate-300"></iconify-icon>
+            </button>
+        </div>
+        <div class="flex flex-col gap-1">
+            <a href="#inicio" class="mobile-link px-4 py-3 rounded-xl text-gray-700 dark:text-slate-300 font-medium hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors">Inicio</a>
+            <a href="#historia" class="mobile-link px-4 py-3 rounded-xl text-gray-700 dark:text-slate-300 font-medium hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors">Historia</a>
+            <a href="#actualidad" class="mobile-link px-4 py-3 rounded-xl text-gray-700 dark:text-slate-300 font-medium hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors">Actualidad</a>
+            <a href="#frutilla" class="mobile-link px-4 py-3 rounded-xl text-gray-700 dark:text-slate-300 font-medium hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors">Frutilla</a>
+            <a href="#clima" class="mobile-link px-4 py-3 rounded-xl text-gray-700 dark:text-slate-300 font-medium hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors">Clima</a>
+            <a href="#turismo" class="mobile-link px-4 py-3 rounded-xl text-gray-700 dark:text-slate-300 font-medium hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors">Turismo</a>
+            <a href="#ubicacion" class="mobile-link px-4 py-3 rounded-xl text-gray-700 dark:text-slate-300 font-medium hover:bg-sky-50 dark:hover:bg-slate-800 transition-colors">Ubicación</a>
+        </div>
+    </div>
+
+    <!-- ========== HERO — Vista aérea de Coronda ========== -->
+    <section id="inicio" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <img src="https://z-cdn-media.chatglm.cn/files/e87274a1-6da9-4d3e-bfbf-10008c831837.png?auth_key=1875167551-e4b042b7f21b475190c163338371c7f3-0-6eac42855e0a1d4c3a21532a9061c162" alt="Vista aérea de Coronda con el río y el campanario" class="absolute inset-0 w-full h-full object-cover object-center">
+        <div class="absolute inset-0 bg-gradient-to-b from-black/45 via-black/25 to-black/55"></div>
+        <div class="relative z-10 text-center px-6 max-w-3xl mx-auto">
+            <span class="hero-anim inline-block px-4 py-1.5 rounded-full bg-sky-400/20 border border-sky-300/30 text-sky-100 text-xs font-semibold tracking-widest uppercase mb-6 backdrop-blur-sm">
+                Capital Nacional de la Frutilla
+            </span>
+            <h1 class="hero-anim-d1 text-5xl sm:text-6xl md:text-8xl font-bold text-white tracking-tight leading-none mb-4">
+                Coronda
+            </h1>
+            <p class="hero-anim-d2 text-lg sm:text-xl text-white/80 font-light mb-8">
+                Santa Fe, Argentina
+            </p>
+            <p class="hero-anim-d3 text-base sm:text-lg text-white/70 font-light leading-relaxed max-w-2xl mx-auto">
+                Coronda es una ciudad ubicada en la provincia de Santa Fe, Argentina, reconocida como la Capital Nacional de la Frutilla. Se caracteriza por su tranquilidad, su entorno natural y su fuerte vínculo con el río.
+            </p>
+        </div>
+        <a href="#historia" class="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 text-white/50 hover:text-white transition-colors animate-bounce-slow">
+            <iconify-icon icon="lucide:chevron-down" width="28"></iconify-icon>
+        </a>
+    </section>
+
+    <!-- ========== HISTORIA ========== -->
+    <section id="historia" class="py-20 sm:py-28 bg-gray-50 dark:bg-slate-800/40">
+        <div class="max-w-4xl mx-auto px-5 sm:px-8">
+            <div class="text-center mb-16 reveal">
+                <span class="inline-block px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 text-xs font-semibold tracking-widest uppercase mb-4">Historia</span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 dark:text-white tracking-tight">Un recorrido por el tiempo</h2>
+            </div>
+
+            <div class="relative pl-10 sm:pl-12">
+                <div class="timeline-line"></div>
+
+                <div class="relative mb-10 reveal">
+                    <div class="timeline-dot absolute -left-10 sm:-left-12 top-1.5"></div>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100 dark:border-slate-700">
+                        <span class="text-xs font-semibold text-sky-500 dark:text-sky-400 tracking-widest uppercase">Época prehispánica</span>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-1.5 mb-3">Pueblos Originarios</h3>
+                        <p class="text-gray-600 dark:text-slate-400 leading-relaxed">Antes de la llegada de los europeos, la región donde hoy se encuentra Coronda estaba habitada por pueblos originarios, principalmente los mocovíes, quienes vivían de la pesca, la caza y la recolección, aprovechando los recursos naturales del río y la llanura.</p>
+                    </div>
+                </div>
+
+                <div class="relative mb-10 reveal reveal-delay-1">
+                    <div class="timeline-dot absolute -left-10 sm:-left-12 top-1.5"></div>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100 dark:border-slate-700">
+                        <span class="text-xs font-semibold text-sky-500 dark:text-sky-400 tracking-widest uppercase">Siglos XVII — XVIII</span>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-1.5 mb-3">Período Colonial</h3>
+                        <p class="text-gray-600 dark:text-slate-400 leading-relaxed">Durante el período colonial, en los siglos XVII y XVIII, comenzaron a establecerse los primeros asentamientos impulsados por la expansión española en la región del litoral. La cercanía con el río convirtió a Coronda en un punto estratégico para el transporte y la comunicación.</p>
+                    </div>
+                </div>
+
+                <div class="relative mb-10 reveal reveal-delay-2">
+                    <div class="timeline-dot absolute -left-10 sm:-left-12 top-1.5"></div>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100 dark:border-slate-700">
+                        <span class="text-xs font-semibold text-sky-500 dark:text-sky-400 tracking-widest uppercase">Siglo XIX</span>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-1.5 mb-3">Organización Nacional</h3>
+                        <p class="text-gray-600 dark:text-slate-400 leading-relaxed">En el siglo XIX, tras la independencia argentina, la zona comenzó a organizarse como comunidad estable, desarrollando actividades agrícolas y comerciales. El crecimiento fue lento pero constante, consolidándose como un pueblo vinculado al río y al campo.</p>
+                    </div>
+                </div>
+
+                <div class="relative mb-10 reveal reveal-delay-3">
+                    <div class="timeline-dot absolute -left-10 sm:-left-12 top-1.5"></div>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100 dark:border-slate-700">
+                        <span class="text-xs font-semibold text-sky-500 dark:text-sky-400 tracking-widest uppercase">Siglo XX</span>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-1.5 mb-3">Crecimiento e Identidad</h3>
+                        <p class="text-gray-600 dark:text-slate-400 leading-relaxed">A lo largo del siglo XX, Coronda experimentó un desarrollo más marcado. Se expandió su población, mejoraron sus infraestructuras y se fortaleció su identidad productiva. Fue en este período donde la producción de frutillas comenzó a destacarse, convirtiéndose con el tiempo en su principal símbolo.</p>
+                    </div>
+                </div>
+
+                <div class="relative reveal reveal-delay-4">
+                    <div class="timeline-dot absolute -left-10 sm:-left-12 top-1.5"></div>
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl p-6 sm:p-8 shadow-sm border border-gray-100 dark:border-slate-700">
+                        <span class="text-xs font-semibold text-sky-500 dark:text-sky-400 tracking-widest uppercase">Siglo XXI</span>
+                        <h3 class="text-xl font-semibold text-gray-900 dark:text-white mt-1.5 mb-3">Coronda Hoy</h3>
+                        <p class="text-gray-600 dark:text-slate-400 leading-relaxed">En la actualidad, Coronda es una ciudad moderna pero tranquila, que mantiene sus tradiciones. Es reconocida a nivel nacional por su producción de frutillas y por su calidad de vida, combinando naturaleza, historia y desarrollo local.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== ACTUALIDAD — Plaza con estatua ========== -->
+    <section id="actualidad" class="py-20 sm:py-28 bg-white dark:bg-slate-900">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+                <div class="reveal">
+                    <span class="inline-block px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 text-xs font-semibold tracking-widest uppercase mb-4">Actualidad</span>
+                    <h2 class="text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 dark:text-white tracking-tight mb-6">Una ciudad para vivir</h2>
+                    <p class="text-gray-600 dark:text-slate-400 leading-relaxed text-lg">
+                        Hoy en día, Coronda es una ciudad organizada y tranquila, donde predomina una vida relajada. Su economía se basa principalmente en la producción de frutillas, la pesca, el comercio y el turismo local. Es un lugar ideal tanto para vivir como para visitar.
+                    </p>
+                </div>
+                <div class="reveal reveal-delay-2">
+                    <div class="img-card">
+                        <img src="https://z-cdn-media.chatglm.cn/files/60fffd11-2448-477c-88f7-a1015b178c90.jpg?auth_key=1875167551-d7cee6fb273e46debd2a31d5497fc9ce-0-668e4b5cba783f6579f063a1b3f16f1d" alt="Plaza de Coronda con estatua, farolas y jardines" class="w-full h-72 sm:h-96 object-cover">
+                    </div>
+                    <p class="text-xs text-gray-400 dark:text-slate-500 mt-3 text-center italic">Plaza de Coronda</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FRUTILLA — Vista panorámica ========== -->
+    <section id="frutilla" class="py-20 sm:py-28 bg-gray-50 dark:bg-slate-800/40 relative overflow-hidden">
+        <div class="absolute top-8 right-8 text-[160px] sm:text-[240px] leading-none select-none opacity-[0.035] dark:opacity-[0.05] pointer-events-none">🍓</div>
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="text-center mb-10 reveal">
+                <span class="inline-block px-3 py-1 rounded-full bg-rose-100 dark:bg-rose-900/30 text-rose-500 dark:text-rose-400 text-xs font-semibold tracking-widest uppercase mb-4">Identidad</span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 dark:text-white tracking-tight mb-6">La Capital Nacional <br class="hidden sm:block">de la Frutilla 🍓</h2>
+                <p class="text-gray-600 dark:text-slate-400 leading-relaxed text-lg max-w-2xl mx-auto">
+                    Coronda es conocida en todo el país como la Capital Nacional de la Frutilla debido a la calidad de su producción. Cada año se celebra la Fiesta Nacional de la Frutilla, un evento que reúne a miles de personas con espectáculos, música y cultura.
+                </p>
+            </div>
+            <div class="reveal reveal-delay-2 banner-frutilla">
+                <img src="https://z-cdn-media.chatglm.cn/files/e87274a1-6da9-4d3e-bfbf-10008c831837.png?auth_key=1875167551-e4b042b7f21b475190c163338371c7f3-0-6eac42855e0a1d4c3a21532a9061c162" alt="Vista panorámica de Coronda con su campanario y árboles en flor" class="w-full h-56 sm:h-72 md:h-80 object-cover">
+            </div>
+            <p class="text-xs text-gray-400 dark:text-slate-500 mt-3 text-center italic reveal reveal-delay-3">Vista panorámica de Coronda</p>
+        </div>
+    </section>
+
+    <!-- ========== CLIMA ========== -->
+    <section id="clima" class="py-20 sm:py-28 bg-white dark:bg-slate-900">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8">
+            <div class="text-center mb-14 reveal">
+                <span class="inline-block px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 text-xs font-semibold tracking-widest uppercase mb-4">Clima y Relieve</span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 dark:text-white tracking-tight mb-4">Clima templado húmedo</h2>
+                <p class="text-gray-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto text-lg">
+                    Coronda posee un clima templado húmedo, con veranos calurosos e inviernos suaves. Se encuentra en una zona llana, típica de la región pampeana, lo que favorece la agricultura.
+                </p>
+            </div>
+
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="reveal bg-gray-50 dark:bg-slate-800 rounded-2xl p-6 border border-gray-100 dark:border-slate-700 text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-12 h-12 rounded-full bg-amber-100 dark:bg-amber-900/30 flex items-center justify-center mx-auto mb-4">
+                        <iconify-icon icon="lucide:sun" width="22" class="text-amber-500"></iconify-icon>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Verano</h3>
+                    <p class="text-sm text-gray-500 dark:text-slate-400">30 — 35 °C</p>
+                </div>
+                <div class="reveal reveal-delay-1 bg-gray-50 dark:bg-slate-800 rounded-2xl p-6 border border-gray-100 dark:border-slate-700 text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-12 h-12 rounded-full bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center mx-auto mb-4">
+                        <iconify-icon icon="lucide:cloud-sun" width="22" class="text-sky-500"></iconify-icon>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Invierno</h3>
+                    <p class="text-sm text-gray-500 dark:text-slate-400">5 — 12 °C</p>
+                </div>
+                <div class="reveal reveal-delay-2 bg-gray-50 dark:bg-slate-800 rounded-2xl p-6 border border-gray-100 dark:border-slate-700 text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto mb-4">
+                        <iconify-icon icon="lucide:droplets" width="22" class="text-blue-500"></iconify-icon>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Precipitaciones</h3>
+                    <p class="text-sm text-gray-500 dark:text-slate-400">Distribuidas todo el año</p>
+                </div>
+                <div class="reveal reveal-delay-3 bg-gray-50 dark:bg-slate-800 rounded-2xl p-6 border border-gray-100 dark:border-slate-700 text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-12 h-12 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-4">
+                        <iconify-icon icon="lucide:mountain" width="22" class="text-green-500"></iconify-icon>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-1">Relieve</h3>
+                    <p class="text-sm text-gray-500 dark:text-slate-400">Llanura pampeana</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== TURISMO — Costanera ========== -->
+    <section id="turismo" class="py-20 sm:py-28 bg-gray-50 dark:bg-slate-800/40">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8">
+            <div class="text-center mb-14 reveal">
+                <span class="inline-block px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 text-xs font-semibold tracking-widest uppercase mb-4">Turismo</span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 dark:text-white tracking-tight mb-4">Qué hacer en Coronda</h2>
+                <p class="text-gray-600 dark:text-slate-400 leading-relaxed max-w-2xl mx-auto text-lg">
+                    El río Coronda es uno de los principales atractivos de la ciudad. Permite realizar actividades como pesca, paseos y descanso. También cuenta con espacios verdes, costaneras y eventos culturales.
+                </p>
+            </div>
+
+            <div class="img-card mb-4 reveal">
+                <img src="https://z-cdn-media.chatglm.cn/files/98c8a855-c0df-40b2-8c6b-1d472beb964f.jpg?auth_key=1875167551-29a1a7f06e5c47e5be16cd85be20a51d-0-752656e16e87e16db6ffabfce1b7abb6" alt="Costanera de Coronda con barandas blancas y vista al río" class="w-full h-56 sm:h-72 md:h-96 object-cover">
+            </div>
+            <p class="text-xs text-gray-400 dark:text-slate-500 mb-12 text-center italic reveal reveal-delay-1">Costanera de Coronda</p>
+
+            <div class="grid sm:grid-cols-3 gap-5">
+                <div class="reveal bg-white dark:bg-slate-800 rounded-2xl p-7 border border-gray-100 dark:border-slate-700 text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 rounded-full bg-sky-100 dark:bg-sky-900/30 flex items-center justify-center mx-auto mb-5">
+                        <iconify-icon icon="lucide:fish" width="24" class="text-sky-500 dark:text-sky-400"></iconify-icon>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Pesca</h3>
+                    <p class="text-sm text-gray-500 dark:text-slate-400 leading-relaxed">El río ofrece excelentes condiciones para la pesca deportiva y recreativa.</p>
+                </div>
+                <div class="reveal reveal-delay-1 bg-white dark:bg-slate-800 rounded-2xl p-7 border border-gray-100 dark:border-slate-700 text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center mx-auto mb-5">
+                        <iconify-icon icon="lucide:trees" width="24" class="text-green-500 dark:text-green-400"></iconify-icon>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Costanera</h3>
+                    <p class="text-sm text-gray-500 dark:text-slate-400 leading-relaxed">Paseos junto al río, espacios verdes y momentos de tranquilidad.</p>
+                </div>
+                <div class="reveal reveal-delay-2 bg-white dark:bg-slate-800 rounded-2xl p-7 border border-gray-100 dark:border-slate-700 text-center hover:shadow-md hover:-translate-y-1 transition-all duration-300">
+                    <div class="w-14 h-14 rounded-full bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center mx-auto mb-5">
+                        <iconify-icon icon="lucide:music" width="24" class="text-purple-500 dark:text-purple-400"></iconify-icon>
+                    </div>
+                    <h3 class="font-semibold text-gray-900 dark:text-white mb-2">Eventos</h3>
+                    <p class="text-sm text-gray-500 dark:text-slate-400 leading-relaxed">Fiestas, espectáculos y actividades culturales durante todo el año.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== UBICACIÓN ========== -->
+    <section id="ubicacion" class="py-20 sm:py-28 bg-white dark:bg-slate-900">
+        <div class="max-w-5xl mx-auto px-5 sm:px-8">
+            <div class="text-center mb-12 reveal">
+                <span class="inline-block px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400 text-xs font-semibold tracking-widest uppercase mb-4">Ubicación</span>
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-semibold text-gray-900 dark:text-white tracking-tight mb-4">¿Dónde está Coronda?</h2>
+                <p class="text-gray-600 dark:text-slate-400 leading-relaxed max-w-xl mx-auto">
+                    Coronda se encuentra en el departamento San Jerónimo, provincia de Santa Fe, Argentina, sobre la margen del río Coronda.
+                </p>
+            </div>
+            <div class="reveal rounded-2xl overflow-hidden shadow-lg border border-gray-100 dark:border-slate-700">
+                <iframe
+                    src="https://maps.google.com/maps?q=Coronda,Santa+Fe,Argentina&t=&z=14&ie=UTF8&iwloc=&output=embed"
+                    width="100%"
+                    height="420"
+                    style="border:0;"
+                    allowfullscreen=""
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    class="w-full"
+                    title="Mapa de Coronda, Santa Fe">
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="py-12 bg-gray-50 dark:bg-slate-800/40 border-t border-gray-100 dark:border-slate-700/60">
+        <div class="max-w-4xl mx-auto px-5 sm:px-8 text-center">
+            <div class="flex items-center justify-center gap-2 mb-5">
+                <span class="text-xl">🍓</span>
+                <span class="font-semibold text-gray-900 dark:text-white">Coronda</span>
+            </div>
+            <p class="text-gray-500 dark:text-slate-400 text-sm leading-relaxed max-w-lg mx-auto">
+                Desarrollado por Mateo Bauza. Vivo en Coronda y esta página está hecha con orgullo para compartir información sobre mi ciudad. Gracias por visitarla.
+            </p>
+            <div class="mt-6 flex items-center justify-center gap-1.5 text-xs text-gray-400 dark:text-slate-500">
+                <iconify-icon icon="lucide:heart" width="12" class="text-rose-400"></iconify-icon>
+                <span>Hecho con cariño desde Coronda, Santa Fe</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ========== BACK TO TOP ========== -->
+    <button id="backToTop" class="back-to-top fixed bottom-6 right-6 z-50 w-11 h-11 rounded-full bg-sky-500 hover:bg-sky-600 text-white shadow-lg flex items-center justify-center transition-all duration-300 cursor-pointer" aria-label="Volver arriba">
+        <iconify-icon icon="lucide:arrow-up" width="18"></iconify-icon>
+    </button>
+
+    <script>
+        const html = document.documentElement;
+        const themeToggle = document.getElementById('themeToggle');
+        const themeToggleMobile = document.getElementById('themeToggleMobile');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeIconMobile = document.getElementById('themeIconMobile');
+
+        function setTheme(dark) {
+            if (dark) {
+                html.classList.add('dark');
+                themeIcon.setAttribute('icon', 'lucide:sun');
+                themeIconMobile.setAttribute('icon', 'lucide:sun');
+            } else {
+                html.classList.remove('dark');
+                themeIcon.setAttribute('icon', 'lucide:moon');
+                themeIconMobile.setAttribute('icon', 'lucide:moon');
+            }
+            localStorage.setItem('coronda-theme', dark ? 'dark' : 'light');
+        }
+
+        const saved = localStorage.getItem('coronda-theme');
+        if (saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            setTheme(true);
+        }
+
+        themeToggle.addEventListener('click', () => setTheme(!html.classList.contains('dark')));
+        themeToggleMobile.addEventListener('click', () => setTheme(!html.classList.contains('dark')));
+
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('nav-scrolled', window.scrollY > 50);
+        });
+
+        const menuBtn = document.getElementById('menuBtn');
+        const menuClose = document.getElementById('menuClose');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuOverlay = document.getElementById('menuOverlay');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        function openMenu() {
+            mobileMenu.classList.add('open');
+            menuOverlay.classList.remove('hidden');
+            requestAnimationFrame(() => menuOverlay.style.opacity = '1');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMenu() {
+            mobileMenu.classList.remove('open');
+            menuOverlay.style.opacity = '0';
+            setTimeout(() => menuOverlay.classList.add('hidden'), 300);
+            document.body.style.overflow = '';
+        }
+
+        menuBtn.addEventListener('click', openMenu);
+        menuClose.addEventListener('click', closeMenu);
+        menuOverlay.addEventListener('click', closeMenu);
+        mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
+
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1, rootMargin: '0px 0px -30px 0px' });
+        reveals.forEach(el => observer.observe(el));
+
+        const backToTop = document.getElementById('backToTop');
+        window.addEventListener('scroll', () => {
+            backToTop.classList.toggle('visible', window.scrollY > 500);
+        });
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+        window.addEventListener('scroll', () => {
+            let current = '';
+            sections.forEach(section => {
+                if (window.scrollY >= section.offsetTop - 130) {
+                    current = section.getAttribute('id');
+                }
+            });
+            navLinks.forEach(link => {
+                link.classList.toggle('active-link', link.getAttribute('href') === '#' + current);
+            });
+        });
+    </script>
+</body>
+</html>
